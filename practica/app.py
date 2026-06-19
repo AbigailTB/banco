@@ -4,14 +4,14 @@ import pandas as pd
 
 app = Flask(__name__)
 
-# Cargar el modelo entrenado
+# Cargar el modelo entrenado al iniciar el servidor
 try:
     model = joblib.load('modelo.pkl')
 except Exception as e:
     print(f"Error al cargar el modelo: {e}")
     model = None
 
-# Mapeos basados en el OrdinalEncoder de tu libreta para transformar texto a número
+# Mapeos basados en el OrdinalEncoder de tu Jupyter Notebook
 MAP_JOB = {'admin.':0, 'blue-collar':1, 'entrepreneur':2, 'housemaid':3, 'management':4, 'retired':5, 'self-employed':6, 'services':7, 'student':8, 'technician':9, 'unemployed':10, 'unknown':11}
 MAP_MARITAL = {'divorced':0, 'married':1, 'single':2}
 MAP_EDUCATION = {'primary':0, 'secondary':1, 'tertiary':2, 'unknown':3}
@@ -23,6 +23,7 @@ MAP_MONTH = {'jan':0, 'feb':1, 'mar':2, 'apr':3, 'may':4, 'jun':5, 'jul':6, 'aug
 MAP_POUTCOME = {'failure':0, 'other':1, 'success':2, 'unknown':3}
 MAP_DEPOSIT = {'no':0, 'yes':1}
 
+# Diseño de la interfaz gráfica (HTML + CSS)
 HTML_FORM = """
 <!DOCTYPE html>
 <html lang="es">
@@ -146,7 +147,7 @@ def predict():
     try:
         data = request.get_json()
         
-        # Mapear y codificar todos los campos exactamente al orden y formato que espera tu regresión lineal
+        # Mapear las 16 características en el orden EXACTO que pide tu regresión lineal
         input_dict = {
             'age': [float(data['age'])],
             'job': [MAP_JOB[data['job']]],
@@ -166,10 +167,10 @@ def predict():
             'deposit': [MAP_DEPOSIT[data['deposit']]]
         }
         
-        # Convertir a DataFrame manteniendo los nombres exactos de las columnas originales
+        # Crear el DataFrame conservando los nombres de las columnas
         df_input = pd.DataFrame(input_dict)
         
-        # Realizar predicción
+        # Ejecutar la predicción
         prediction = model.predict(df_input)
         
         return jsonify({
